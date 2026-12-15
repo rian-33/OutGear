@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext.jsx";
 import { useToast } from "./Toast.jsx";
-import { getProductImage, formatRupiah } from "../utils/productImages.js";
+import { getProductImage, getCategoryImage, formatRupiah } from "../utils/productImages.js";
 import { getCategoryLabel } from "../utils/fallbackData.js";
 
 export default function ProductCard({ product, onQuickView }) {
@@ -22,11 +22,15 @@ export default function ProductCard({ product, onQuickView }) {
       <div className="card-img">
         <Link to={detailTo} className="card-img-link" aria-label={product.name}>
           <img
-            src={getProductImage(product.category)}
+            src={getProductImage(product)}
             alt={product.name}
             className="card-product-img"
             loading="lazy"
             decoding="async"
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = getCategoryImage(product.category);
+            }}
           />
         </Link>
         <span className="category-tag">{getCategoryLabel(product.category)}</span>
@@ -40,7 +44,16 @@ export default function ProductCard({ product, onQuickView }) {
               onQuickView(product);
             }}
           >
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+              focusable="false"
+            >
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
               <circle cx="12" cy="12" r="3" />
             </svg>
@@ -54,12 +67,14 @@ export default function ProductCard({ product, onQuickView }) {
         </Link>
 
         <div className="price-box">
-          <p>
-            Sewa: <strong>Rp {formatRupiah(product.rentPrice)}</strong> / hari
-          </p>
-          <p>
-            Beli: <strong>Rp {formatRupiah(product.buyPrice)}</strong>
-          </p>
+          <div className="price-row">
+            <span className="price-label">Sewa / hari</span>
+            <strong>Rp {formatRupiah(product.rentPrice)}</strong>
+          </div>
+          <div className="price-row">
+            <span className="price-label">Beli</span>
+            <strong>Rp {formatRupiah(product.buyPrice)}</strong>
+          </div>
         </div>
 
         <div className="card-actions">

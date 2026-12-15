@@ -5,7 +5,8 @@ export function SkeletonCard() {
       <div className="card-info">
         <div className="skeleton skeleton-line w-80" />
         <div className="skeleton skeleton-line w-60" />
-        <div className="skeleton skeleton-line w-70" />
+        <div className="skeleton skeleton-line w-40" />
+        <div className="skeleton skeleton-actions" />
       </div>
     </div>
   );

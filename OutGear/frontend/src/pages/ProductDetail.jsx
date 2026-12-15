@@ -4,8 +4,9 @@ import { api } from "../services/api.js";
 import { useApi } from "../hooks/useApi.js";
 import { useCart } from "../context/CartContext.jsx";
 import { useToast } from "../components/Toast.jsx";
-import { getProductImage, formatRupiah } from "../utils/productImages.js";
+import { getProductImage, getCategoryImage, formatRupiah } from "../utils/productImages.js";
 import { fallbackProducts, getCategoryLabel } from "../utils/fallbackData.js";
+import { AlertTriangle, Package } from "../components/Icons.jsx";
 
 export default function ProductDetail() {
   const { id } = useParams();
@@ -90,7 +91,8 @@ export default function ProductDetail() {
     <main className="pdp-container">
       {error && (
         <div className="api-warning">
-          <strong>⚠️ Backend tidak terhubung.</strong> Pastikan MongoDB dan
+          <AlertTriangle size={16} className="inline-icon" />
+          <strong>Backend tidak terhubung.</strong> Pastikan MongoDB dan
           server backend sudah berjalan, kemudian muat ulang halaman. Detail di
           bawah hanyalah data contoh.
         </div>
@@ -99,8 +101,12 @@ export default function ProductDetail() {
         <div className="pdp-gallery">
           <div className="main-image">
             <img
-              src={getProductImage(product.category)}
+              src={getProductImage(product)}
               alt={product.name}
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = getCategoryImage(product.category);
+              }}
             />
           </div>
         </div>
@@ -136,8 +142,9 @@ export default function ProductDetail() {
             <h3>Simulasi Sewa & Jadwal</h3>
             <div className="date-picker-group">
               <div>
-                <label>Tanggal Mulai Sewa</label>
+                <label htmlFor="rental-start">Tanggal Mulai Sewa</label>
                 <input
+                  id="rental-start"
                   type="date"
                   value={startDate}
                   onChange={(e) => {
@@ -147,8 +154,9 @@ export default function ProductDetail() {
                 />
               </div>
               <div>
-                <label>Tanggal Selesai</label>
+                <label htmlFor="rental-end">Tanggal Selesai</label>
                 <input
+                  id="rental-end"
                   type="date"
                   value={endDate}
                   onChange={(e) => {
@@ -158,7 +166,11 @@ export default function ProductDetail() {
                 />
               </div>
             </div>
-            {rentalError && <p className="rental-error">{rentalError}</p>}
+            {rentalError && (
+              <p className="rental-error" role="alert">
+                {rentalError}
+              </p>
+            )}
             {duration > 1 ? (
               <p className="rental-duration">
                 Durasi sewa: <strong>{duration} hari</strong>
@@ -166,7 +178,8 @@ export default function ProductDetail() {
             ) : null}
             <div className="rental-summary">
               <p>
-                📦 Jaminan Stok Tersedia: <strong>{product.stock || 5} Unit</strong>
+                <Package size={15} className="inline-icon" />
+                Jaminan Stok Tersedia: <strong>{product.stock || 5} Unit</strong>
               </p>
               <p className="deposit-note">
                 *Biaya sewa belum termasuk deposit keamanan alat yang
@@ -177,12 +190,16 @@ export default function ProductDetail() {
 
           <div className="pdp-actions">
             <div className="quantity-control">
-              <button onClick={() => setQuantity((q) => Math.max(1, q - 1))}>
+              <button
+                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                aria-label="Kurangi jumlah"
+              >
                 -
               </button>
-              <span>{quantity}</span>
+              <span aria-live="polite">{quantity}</span>
               <button
                 onClick={() => setQuantity((q) => Math.min(product.stock || 1, q + 1))}
+                aria-label="Tambah jumlah"
               >
                 +
               </button>

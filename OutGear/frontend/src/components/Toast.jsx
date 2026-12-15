@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useCallback } from "react";
+import { Check, Close } from "./Icons.jsx";
 
 const ToastContext = createContext(null);
 
@@ -16,10 +17,16 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <div className="toast-container">
+      <div className="toast-container" role="status" aria-live="polite">
         {toasts.map((toast) => (
           <div key={toast.id} className={`toast toast-${toast.type}`}>
-            <span>{toast.type === "success" ? "✓" : "✕"}</span>
+            <span>
+              {toast.type === "success" ? (
+                <Check size={13} />
+              ) : (
+                <Close size={13} />
+              )}
+            </span>
             {toast.message}
           </div>
         ))}

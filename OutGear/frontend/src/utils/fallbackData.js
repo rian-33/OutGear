@@ -1,10 +1,3 @@
-import bootsImg from "../assets/boots.png";
-import tentImg from "../assets/tent.png";
-import backpackImg from "../assets/backpack.png";
-import komporImg from "../assets/portable.png";
-import jaketImg from "../assets/jaket.png";
-import headlampImg from "../assets/headlamp.png";
-
 export const fallbackProducts = [
   {
     id: "tenda-2p",
@@ -68,13 +61,13 @@ export const fallbackProducts = [
 ];
 
 export const categoryList = [
-  { value: "", label: "Semua Kategori", icon: null },
-  { value: "tenda", label: "Tenda & Shelter", icon: tentImg },
-  { value: "tas", label: "Carrier & Tas", icon: backpackImg },
-  { value: "sepatu", label: "Sepatu & Boots", icon: bootsImg },
-  { value: "peralatan", label: "Kompor & Masak", icon: komporImg },
-  { value: "jaket", label: "Jaket & Pakaian", icon: jaketImg },
-  { value: "lampu", label: "Senter & Headlamp", icon: headlampImg },
+  { value: "", label: "Semua Kategori" },
+  { value: "tenda", label: "Tenda & Shelter" },
+  { value: "tas", label: "Carrier & Tas" },
+  { value: "sepatu", label: "Sepatu & Boots" },
+  { value: "peralatan", label: "Kompor & Masak" },
+  { value: "jaket", label: "Jaket & Pakaian" },
+  { value: "lampu", label: "Senter & Headlamp" },
 ];
 
 export function getCategoryLabel(value) {

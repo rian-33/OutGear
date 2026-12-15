@@ -2,7 +2,9 @@ import { useNavigate } from "react-router-dom";
 import { api } from "../services/api.js";
 import { useApi } from "../hooks/useApi.js";
 import { categoryList, fallbackProducts } from "../utils/fallbackData.js";
+import { getCategoryImage } from "../utils/productImages.js";
 import Reveal from "../components/Reveal.jsx";
+import { AlertTriangle } from "../components/Icons.jsx";
 
 function countByCategory(products) {
   return products.reduce((acc, p) => {
@@ -39,7 +41,8 @@ export default function Kategori() {
 
       {error && (
         <div className="api-warning">
-          <strong>⚠️ Backend tidak terhubung.</strong> Jumlah produk yang
+          <AlertTriangle size={16} className="inline-icon" />
+          <strong>Backend tidak terhubung.</strong> Jumlah produk yang
           ditampilkan hanyalah data contoh.
         </div>
       )}
@@ -61,20 +64,18 @@ export default function Kategori() {
                 }}
               >
                 <div className="kategori-card-img">
-                  {cat.icon ? (
-                    <img
-                      src={cat.icon}
-                      alt={cat.label}
-                      className="kategori-card-img-src"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  ) : (
-                    <span className="kategori-card-fallback">{cat.label[0]}</span>
-                  )}
+                  <img
+                    src={getCategoryImage(cat.value)}
+                    alt={cat.label}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div className="kategori-card-overlay" />
+                  <div className="kategori-card-content">
+                    <h3>{cat.label}</h3>
+                    <p>{counts[cat.value] || 0} Produk</p>
+                  </div>
                 </div>
-                <h3>{cat.label}</h3>
-                <p>{counts[cat.value] || 0} Produk</p>
               </article>
             </Reveal>
           ))}

@@ -4,9 +4,9 @@ import { useCart } from "../context/CartContext.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { categoryList } from "../utils/fallbackData.js";
-import { formatRupiah } from "../utils/productImages.js";
+import { formatRupiah, getCategoryImage } from "../utils/productImages.js";
 import logoImg from "../assets/logo.png";
-import cartImg from "../assets/cart_545525.png";
+import { Cart, ChevronDown, Close, Menu, Search } from "./Icons.jsx";
 
 function useClickOutside(ref, handler) {
   useEffect(() => {
@@ -32,11 +32,13 @@ export default function Navbar() {
   const [searchQuery, setSearchQuery] = useState("");
   const [cartPreviewOpen, setCartPreviewOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const menuRef = useRef(null);
   const megaRef = useRef(null);
   const cartPreviewRef = useRef(null);
   const searchInputRef = useRef(null);
+  const mobileCloseRef = useRef(null);
 
   useClickOutside(menuRef, () => setMenuOpen(false));
   useClickOutside(megaRef, () => setMegaOpen(false));
@@ -56,12 +58,29 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    const previousActive = document.activeElement;
+    document.body.style.overflow = "hidden";
+    mobileCloseRef.current?.focus();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      if (previousActive instanceof HTMLElement) previousActive.focus();
+    };
+  }, [mobileOpen]);
+
+  useEffect(() => {
     const onKey = (e) => {
       if (e.key === "Escape") {
         setSearchOpen(false);
         setMegaOpen(false);
         setMenuOpen(false);
         setCartPreviewOpen(false);
+        setMobileOpen(false);
       }
     };
     document.addEventListener("keydown", onKey);
@@ -95,7 +114,9 @@ export default function Navbar() {
         <div
           className="search-overlay"
           onClick={() => setSearchOpen(false)}
-          role="presentation"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Pencarian produk"
         >
           <form
             className="search-panel"
@@ -112,7 +133,7 @@ export default function Navbar() {
               aria-label="Cari produk"
             />
             <button type="submit" className="search-panel-submit" aria-label="Cari">
-              &#x1F50D;
+              <Search size={20} />
             </button>
             <button
               type="button"
@@ -120,7 +141,7 @@ export default function Navbar() {
               onClick={() => setSearchOpen(false)}
               aria-label="Tutup pencarian"
             >
-              &#x2715;
+              <Close size={18} />
             </button>
           </form>
         </div>
@@ -152,7 +173,11 @@ export default function Navbar() {
               aria-haspopup="true"
               aria-expanded={megaOpen}
             >
-              Kategori <span className="mega-chevron">{megaOpen ? "▴" : "▾"}</span>
+              Kategori{" "}
+              <ChevronDown
+                size={14}
+                className={`mega-chevron${megaOpen ? " open" : ""}`}
+              />
             </button>
             {megaOpen && (
               <div className="mega-menu" role="menu">
@@ -164,9 +189,11 @@ export default function Navbar() {
                     role="menuitem"
                     onClick={() => setMegaOpen(false)}
                   >
-                    {cat.icon && (
-                      <img src={cat.icon} alt="" className="mega-item-icon" />
-                    )}
+                    <img
+                      src={getCategoryImage(cat.value)}
+                      alt=""
+                      className="mega-item-icon"
+                    />
                     <span>{cat.label}</span>
                   </Link>
                 ))}
@@ -232,7 +259,8 @@ export default function Navbar() {
               onClick={() => setMenuOpen((o) => !o)}
               className="nav-btn-link account-trigger"
             >
-              {user ? user.name.split(" ")[0] : "Akun"} ▾
+              {user ? user.name.split(" ")[0] : "Akun"}
+              <ChevronDown size={14} />
             </button>
             {menuOpen && (
               <div className="account-dropdown">
@@ -277,15 +305,7 @@ export default function Navbar() {
               onClick={() => setCartPreviewOpen((o) => !o)}
               aria-label="Keranjang"
             >
-              <img
-                src={cartImg}
-                alt=""
-                style={{
-                  width: "20px",
-                  height: "20px",
-                  filter: "brightness(0) invert(1)",
-                }}
-              />
+              <Cart size={20} />
               Keranjang <span className="badge">{itemCount}</span>
             </button>
             {cartPreviewOpen && (
@@ -327,7 +347,159 @@ export default function Navbar() {
             )}
           </div>
         </nav>
+
+        <button
+          type="button"
+          className="nav-hamburger"
+          aria-label={mobileOpen ? "Tutup menu" : "Buka menu"}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-nav"
+          onClick={() => setMobileOpen((o) => !o)}
+        >
+          {mobileOpen ? <Close size={22} /> : <Menu size={22} />}
+        </button>
       </header>
+
+      {mobileOpen && (
+        <>
+          <div
+            className="mobile-overlay"
+            role="presentation"
+            onClick={() => setMobileOpen(false)}
+          />
+          <nav
+            id="mobile-nav"
+            className="mobile-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigasi seluler"
+          >
+            <div className="mobile-drawer-head">
+              <span className="mobile-drawer-title">Menu</span>
+              <button
+                type="button"
+                className="mobile-drawer-close"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Tutup menu"
+                ref={mobileCloseRef}
+              >
+                <Close size={18} />
+              </button>
+            </div>
+
+            <div className="mobile-drawer-links">
+              {[
+                { to: "/", label: "Home" },
+                { to: "/products", label: "Katalog" },
+                { to: "/kategori", label: "Kategori" },
+                { to: "/tentang", label: "Tentang" },
+              ].map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className="mobile-nav-link"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+
+            <div className="mobile-drawer-section">
+              <p className="mobile-drawer-label">Kategori Alat</p>
+              <div className="mobile-cat-list">
+                {activeCategories.map((cat) => (
+                  <Link
+                    key={cat.value}
+                    to={`/products?category=${cat.value}`}
+                    className="mobile-cat-link"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    {cat.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            <div className="mobile-drawer-actions">
+              <button
+                type="button"
+                className="mobile-action"
+                onClick={() => {
+                  setMobileOpen(false);
+                  setSearchOpen(true);
+                }}
+              >
+                <Search size={18} />
+                Cari produk
+              </button>
+              <button
+                type="button"
+                className="mobile-action"
+                onClick={toggleTheme}
+              >
+                {theme === "dark" ? "Mode terang" : "Mode gelap"}
+              </button>
+              <Link
+                to="/checkout"
+                className="mobile-action"
+                onClick={() => setMobileOpen(false)}
+              >
+                <Cart size={18} />
+                Keranjang <span className="badge">{itemCount}</span>
+              </Link>
+              {user ? (
+                <>
+                  <Link
+                    to="/account"
+                    className="mobile-action"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    Akun Saya
+                  </Link>
+                  {isAdmin && (
+                    <Link
+                      to="/admin"
+                      className="mobile-action"
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      Panel Admin
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    className="mobile-action"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      logout();
+                      navigate("/");
+                    }}
+                  >
+                    Keluar
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    to="/login"
+                    className="mobile-action"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    Masuk
+                  </Link>
+                  <Link
+                    to="/register"
+                    className="mobile-action"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    Daftar
+                  </Link>
+                </>
+              )}
+            </div>
+          </nav>
+        </>
+      )}
     </>
   );
 }

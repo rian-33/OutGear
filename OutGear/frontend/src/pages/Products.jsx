@@ -6,6 +6,8 @@ import ProductCard from "../components/ProductCard.jsx";
 import QuickView from "../components/QuickView.jsx";
 import SkeletonGrid from "../components/Skeleton.jsx";
 import Reveal from "../components/Reveal.jsx";
+import { AlertTriangle, Package } from "../components/Icons.jsx";
+import { getCategoryImage } from "../utils/productImages.js";
 import { fallbackProducts, categoryList, filterProducts } from "../utils/fallbackData.js";
 
 const SORT_OPTIONS = [
@@ -85,7 +87,8 @@ export default function Products() {
 
       {error && (
         <div className="api-warning">
-          <strong>⚠️ Backend tidak terhubung.</strong> Pastikan MongoDB dan
+          <AlertTriangle size={16} className="inline-icon" />
+          <strong>Backend tidak terhubung.</strong> Pastikan MongoDB dan
           server backend sudah berjalan (<code>npm run seed</code> lalu{" "}
           <code>npm run dev</code> dari folder akar), kemudian muat ulang
           halaman. Data di bawah hanyalah contoh.
@@ -101,6 +104,7 @@ export default function Products() {
               value={q}
               onChange={(e) => setFilter("q", e.target.value)}
               placeholder="Cari tenda, carrier..."
+              aria-label="Cari produk"
             />
           </div>
 
@@ -112,11 +116,17 @@ export default function Products() {
                   key={cat.value || "all"}
                   onClick={() => setFilter("category", cat.value)}
                   className={`category-btn ${category === cat.value ? "active" : ""}`}
+                  aria-pressed={category === cat.value}
                 >
-                  {cat.icon && (
+                  {cat.value ? (
                     <img
-                      src={cat.icon}
-                      alt={cat.label}
+                      src={getCategoryImage(cat.value)}
+                      alt=""
+                      className={`category-btn-icon ${category === cat.value ? "" : "muted"}`}
+                    />
+                  ) : (
+                    <Package
+                      size={18}
                       className={`category-btn-icon ${category === cat.value ? "" : "muted"}`}
                     />
                   )}
@@ -133,6 +143,7 @@ export default function Products() {
               value={maxPrice}
               onChange={(e) => setFilter("maxPrice", e.target.value)}
               placeholder="Contoh: 1000000"
+              aria-label="Batas harga maksimal"
             />
           </div>
 
@@ -146,9 +157,9 @@ export default function Products() {
           )}
         </aside>
 
-        <div className="catalog-content">
+        <div className="catalog-content" aria-busy={loading}>
           <div className="catalog-topbar">
-            <span>
+            <span aria-live="polite">
               Menampilkan <strong>{products.length}</strong> produk pilihan
             </span>
             <div className="sort-box">

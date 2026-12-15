@@ -5,6 +5,7 @@ import { api } from "../services/api.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../components/Toast.jsx";
 import { formatRupiah } from "../utils/productImages.js";
+import { CreditCard } from "../components/Icons.jsx";
 
 const statusClass = (status) => {
   switch (status) {
@@ -166,7 +167,14 @@ export default function OrderTracking() {
           <div className="tracking-actions">
             {order.status === "Menunggu Pembayaran" && (
               <button className="btn-pay" onClick={handlePay} disabled={busy === "pay"}>
-                {busy === "pay" ? "Memproses..." : "💳 Bayar Sekarang"}
+                {busy === "pay" ? (
+                  "Memproses..."
+                ) : (
+                  <>
+                    <CreditCard size={16} />
+                    Bayar Sekarang
+                  </>
+                )}
               </button>
             )}
             {isCancellable && (

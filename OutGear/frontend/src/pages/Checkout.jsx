@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { api } from "../services/api.js";
 import { useToast } from "../components/Toast.jsx";
 import { formatRupiah } from "../utils/productImages.js";
+import { MapPin } from "../components/Icons.jsx";
 
 const STORE_COORDS = { lat: -5.1477, lng: 119.4327 };
 const FLAT_SHIPPING = 50000;
@@ -231,6 +232,8 @@ export default function Checkout() {
                 value={formData.name}
                 onChange={handleChange}
                 placeholder="Nama Lengkap"
+                aria-label="Nama lengkap"
+                aria-invalid={Boolean(errors.name)}
                 className={errors.name ? "input-error" : ""}
               />
               {errors.name && <small className="error-text">{errors.name}</small>}
@@ -242,6 +245,8 @@ export default function Checkout() {
                 value={formData.email}
                 onChange={handleChange}
                 placeholder="Email"
+                aria-label="Email"
+                aria-invalid={Boolean(errors.email)}
                 className={errors.email ? "input-error" : ""}
               />
               {errors.email && <small className="error-text">{errors.email}</small>}
@@ -253,6 +258,8 @@ export default function Checkout() {
                 value={formData.phone}
                 onChange={handleChange}
                 placeholder="No Telepon"
+                aria-label="Nomor telepon"
+                aria-invalid={Boolean(errors.phone)}
                 className={errors.phone ? "input-error" : ""}
               />
               {errors.phone && <small className="error-text">{errors.phone}</small>}
@@ -263,6 +270,8 @@ export default function Checkout() {
                 value={formData.address}
                 onChange={handleChange}
                 placeholder="Alamat Pengiriman"
+                aria-label="Alamat pengiriman"
+                aria-invalid={Boolean(errors.address)}
                 rows="4"
                 className={errors.address ? "input-error" : ""}
               />
@@ -275,7 +284,14 @@ export default function Checkout() {
               onClick={handleUseMyLocation}
               disabled={locating}
             >
-              {locating ? "Mendeteksi lokasi..." : "📍 Gunakan Lokasi Saya"}
+              {locating ? (
+                "Mendeteksi lokasi..."
+              ) : (
+                <>
+                  <MapPin size={16} />
+                  Gunakan Lokasi Saya
+                </>
+              )}
             </button>
             {locationNote && <small className="geo-note">{locationNote}</small>}
 
@@ -284,10 +300,11 @@ export default function Checkout() {
               value={formData.paymentMethod}
               onChange={handleChange}
               className="checkout-select"
+              aria-label="Metode pembayaran"
             >
-              <option value="credit-card">💳 Kartu Kredit / QRIS</option>
-              <option value="bank-transfer">🏦 Transfer Bank</option>
-              <option value="cod">🚚 Bayar di Tempat</option>
+              <option value="credit-card">Kartu Kredit / QRIS</option>
+              <option value="bank-transfer">Transfer Bank</option>
+              <option value="cod">Bayar di Tempat</option>
             </select>
 
             <button type="submit" disabled={loading} className="checkout-submit">
