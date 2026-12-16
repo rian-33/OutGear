@@ -5,12 +5,14 @@
 ## 🎯 EXECUTIVE SUMMARY
 
 **OutGear** adalah aplikasi e-commerce outdoor yang sudah memiliki:
+
 - ✅ Arsitektur project yang solid (React + Express + MongoDB)
 - ✅ UI yang menarik dengan footer premium & WhatsApp button
 - ✅ Context API untuk global state management
 - ✅ API integration antara frontend & backend
 
 **Namun masih perlu diperbaiki/ditingkatkan:**
+
 - ❌ Server.js tidak lengkap (missing Express setup)
 - ❌ Import error di productRoutes.js
 - ❌ Banyak code duplication di components
@@ -27,6 +29,7 @@
 ### 🔴 **CRITICAL (Fix ASAP)**
 
 #### **1. Fix server.js - Complete Express Setup**
+
 **Status**: ⚠️ BLOCKING
 
 ```javascript
@@ -40,6 +43,7 @@
 ```
 
 **Checklist**:
+
 - [ ] Add Express import & initialization
 - [ ] Add CORS middleware
 - [ ] Add JSON body parser middleware
@@ -53,6 +57,7 @@
 ---
 
 #### **2. Fix productRoutes.js - Missing Import**
+
 **Status**: ⚠️ BLOCKING
 
 ```javascript
@@ -69,6 +74,7 @@ import { getProducts, getProductById, createProduct } from "...";
 ```
 
 **Checklist**:
+
 - [ ] Check if createProduct exists in productController.js
 - [ ] If yes: Add import statement
 - [ ] If no: Comment out router.post() line
@@ -77,6 +83,7 @@ import { getProducts, getProductById, createProduct } from "...";
 ---
 
 #### **3. Add Checkout Routes & Controller**
+
 **Status**: ⚠️ BLOCKING
 
 ```javascript
@@ -90,6 +97,7 @@ import { getProducts, getProductById, createProduct } from "...";
 ```
 
 **Files to Create**:
+
 - [ ] `/backend/src/routes/checkoutRoutes.js`
   - POST / → createOrder
 - [ ] `/backend/src/controllers/checkoutController.js`
@@ -103,6 +111,7 @@ import { getProducts, getProductById, createProduct } from "...";
 ### 🟠 **HIGH PRIORITY (Next Sprint)**
 
 #### **4. Create useApi Custom Hook**
+
 **Status**: 📝 IN PROGRESS
 
 ```javascript
@@ -115,6 +124,7 @@ import { getProducts, getProductById, createProduct } from "...";
 ```
 
 **Checklist**:
+
 - [ ] Create `/frontend/src/hooks/useApi.js`
 - [ ] Test with Products.jsx
 - [ ] Replace all `useEffect + fetch` calls
@@ -122,11 +132,14 @@ import { getProducts, getProductById, createProduct } from "...";
 - [ ] Handle error states
 
 **Where to use**:
+
 ```jsx
 // In Products.jsx
-const { data: products, loading, error } = useApi(
-  `/api/products?category=${category}`
-);
+const {
+  data: products,
+  loading,
+  error,
+} = useApi(`/api/products?category=${category}`);
 
 // In ProductDetail.jsx
 const { data: product, loading, error } = useApi(`/api/products/${id}`);
@@ -138,6 +151,7 @@ const { data: featured, loading } = useApi("/api/products?featured=true");
 ---
 
 #### **5. Add Form Validation - Checkout.jsx**
+
 **Status**: 📝 IN PROGRESS
 
 ```javascript
@@ -149,6 +163,7 @@ const { data: featured, loading } = useApi("/api/products?featured=true");
 ```
 
 **Checklist**:
+
 - [ ] Add validateForm() function
 - [ ] Add error state management
 - [ ] Add error message display
@@ -157,6 +172,7 @@ const { data: featured, loading } = useApi("/api/products?featured=true");
 - [ ] Test with incomplete address
 
 **Test Cases**:
+
 ```javascript
 // Should fail validation:
 - name: ""
@@ -176,15 +192,18 @@ const { data: featured, loading } = useApi("/api/products?featured=true");
 ---
 
 #### **6. Add Error Handling - All API Calls**
+
 **Status**: 📝 IN PROGRESS
 
 **Files to Update**:
+
 - [ ] `/frontend/src/pages/Products.jsx` - Add error state
 - [ ] `/frontend/src/pages/ProductDetail.jsx` - Add error state
 - [ ] `/frontend/src/pages/Checkout.jsx` - Add error handling
 - [ ] `/frontend/src/services/api.js` - Centralize error handling
 
 **Example**:
+
 ```jsx
 const { data: products, loading, error } = useApi(url);
 
@@ -204,6 +223,7 @@ return (
 ### 🟡 **MEDIUM PRIORITY (After Critical Fix)**
 
 #### **7. Improve Backend Controller - Add Pagination**
+
 **Status**: 📋 PLANNED
 
 ```javascript
@@ -217,6 +237,7 @@ return (
 ```
 
 **Checklist**:
+
 - [ ] Add page parameter (default: 1)
 - [ ] Add limit parameter (default: 12)
 - [ ] Calculate skip value
@@ -225,6 +246,7 @@ return (
 - [ ] Test: `/api/products?page=2&limit=12`
 
 **Example Response**:
+
 ```json
 {
   "success": true,
@@ -241,6 +263,7 @@ return (
 ---
 
 #### **8. Improve API Service - Better Error Handling**
+
 **Status**: 📋 PLANNED
 
 ```javascript
@@ -253,6 +276,7 @@ return (
 ```
 
 **Features to Add**:
+
 - [ ] APIError class for consistent errors
 - [ ] Generic apiCall() function
 - [ ] Error message handling
@@ -262,19 +286,17 @@ return (
 ---
 
 #### **9. Add MongoDB Indexes**
+
 **Status**: 📋 PLANNED
 
 ```javascript
 // FILE: /backend/src/models/Product.js
 // CURRENT: No indexes
 // NEEDED: Indexes untuk frequently searched fields
-
-// ACTION: Add indexes pada schema
-// TIME ESTIMATE: 10 minutes
-// IMPACT: Performance improvement
 ```
 
 **Example**:
+
 ```javascript
 const productSchema = new Schema({...});
 
@@ -290,9 +312,11 @@ module.exports = mongoose.model("Product", productSchema);
 ---
 
 #### **10. Improve UI/UX - Modern Design**
+
 **Status**: 📋 PLANNED
 
 **Updates**:
+
 - [ ] Add hero video/carousel (Home.jsx)
 - [ ] Improve category cards dengan images
 - [ ] Add product quick-view modal
@@ -301,6 +325,7 @@ module.exports = mongoose.model("Product", productSchema);
 - [ ] Lazy load images
 
 **Files to Update**:
+
 - `/frontend/src/pages/Home.jsx`
 - `/frontend/src/components/ProductCard.jsx`
 - `/frontend/src/styles.css`
@@ -312,6 +337,7 @@ module.exports = mongoose.model("Product", productSchema);
 ### 🟢 **LOW PRIORITY (Nice to Have)**
 
 #### **11. Add Unit Tests**
+
 ```bash
 # Install Jest
 npm install --save-dev jest @testing-library/react
@@ -326,6 +352,7 @@ npm install --save-dev jest @testing-library/react
 ---
 
 #### **12. Setup CI/CD Pipeline**
+
 ```bash
 # GitHub Actions or similar
 .github/workflows/test.yml
@@ -337,14 +364,17 @@ npm install --save-dev jest @testing-library/react
 ---
 
 #### **13. Add Reviews/Ratings System**
+
 ```javascript
 // Add to Order model
-reviews: [{
-  user: String,
-  rating: Number,
-  comment: String,
-  date: Date
-}]
+reviews: [
+  {
+    user: String,
+    rating: Number,
+    comment: String,
+    date: Date,
+  },
+];
 
 // TIME ESTIMATE: 4-6 hours
 ```
@@ -352,6 +382,7 @@ reviews: [{
 ---
 
 #### **14. Implement Payment Gateway**
+
 ```javascript
 // Integration dengan Stripe/Midtrans
 // Create payment route
@@ -363,6 +394,7 @@ reviews: [{
 ---
 
 #### **15. Add Admin Dashboard**
+
 ```javascript
 // Create admin routes
 // Admin product management
@@ -377,60 +409,68 @@ reviews: [{
 ## 🗓️ IMPLEMENTATION TIMELINE
 
 ### **WEEK 1 - CRITICAL FIXES**
+
 ```
 Mon-Tue: Fix server.js + productRoutes.js
 Wed: Create checkoutRoutes & controller
 Thu: Add form validation
 Fri: Add error handling
 ```
+
 **Deliverable**: Fully functional backend + frontend error handling
 
 ### **WEEK 2 - CODE OPTIMIZATION**
+
 ```
 Mon: Create useApi custom hook
 Tue-Wed: Refactor all components to use useApi
 Thu: Improve API service layer
 Fri: Add pagination to backend
 ```
+
 **Deliverable**: 350+ lines of code reduced, reusable hooks
 
 ### **WEEK 3 - UI/UX IMPROVEMENTS**
+
 ```
 Mon-Tue: Modern hero section
 Wed: Category card improvements
 Thu: Product quick-view
 Fri: Responsive design
 ```
+
 **Deliverable**: Modern, professional UI like referensi
 
 ### **WEEK 4 - TESTING & DEPLOYMENT**
+
 ```
 Mon-Tue: Unit tests
 Wed: Integration tests
 Thu: Deploy to staging
 Fri: Deploy to production
 ```
+
 **Deliverable**: Production-ready application
 
 ---
 
 ## 📊 EFFORT ESTIMATION
 
-| Task | Priority | Effort | Impact |
-|------|----------|--------|--------|
-| Fix server.js | 🔴 | 15m | Critical |
-| Fix routes | 🔴 | 10m | Critical |
-| Create checkout | 🔴 | 45m | Critical |
-| useApi hook | 🟠 | 20m | High |
-| Form validation | 🟠 | 25m | High |
-| Error handling | 🟠 | 45m | High |
-| Pagination | 🟡 | 20m | Medium |
-| API service | 🟡 | 25m | Medium |
-| MongoDB indexes | 🟡 | 10m | Medium |
-| UI improvements | 🟡 | 180m | Medium |
-| Unit tests | 🟢 | 360m | Low |
-| CI/CD | 🟢 | 120m | Low |
-| **Total** | - | **875m** (14.5h) | - |
+| Task            | Priority | Effort           | Impact   |
+| --------------- | -------- | ---------------- | -------- |
+| Fix server.js   | 🔴       | 15m              | Critical |
+| Fix routes      | 🔴       | 10m              | Critical |
+| Create checkout | 🔴       | 45m              | Critical |
+| useApi hook     | 🟠       | 20m              | High     |
+| Form validation | 🟠       | 25m              | High     |
+| Error handling  | 🟠       | 45m              | High     |
+| Pagination      | 🟡       | 20m              | Medium   |
+| API service     | 🟡       | 25m              | Medium   |
+| MongoDB indexes | 🟡       | 10m              | Medium   |
+| UI improvements | 🟡       | 180m             | Medium   |
+| Unit tests      | 🟢       | 360m             | Low      |
+| CI/CD           | 🟢       | 120m             | Low      |
+| **Total**       | -        | **875m** (14.5h) | -        |
 
 **Critical only**: 70 minutes
 **Critical + High**: 3.5 hours
@@ -441,12 +481,14 @@ Fri: Deploy to production
 ## 🎯 SUCCESS CRITERIA
 
 ### After Week 1:
+
 - ✅ Server runs without errors
 - ✅ API endpoints work correctly
 - ✅ Form validation works
 - ✅ Error messages display
 
 ### After Week 2:
+
 - ✅ No code duplication
 - ✅ useApi hook used everywhere
 - ✅ Consistent error handling
@@ -454,12 +496,14 @@ Fri: Deploy to production
 - ✅ 350+ lines reduced
 
 ### After Week 3:
+
 - ✅ Modern, professional UI
 - ✅ Responsive design
 - ✅ Better user experience
 - ✅ Like referensi website
 
 ### After Week 4:
+
 - ✅ Tests passing
 - ✅ CI/CD working
 - ✅ Production deployment successful
@@ -470,6 +514,7 @@ Fri: Deploy to production
 ## 📞 QUICK START - FIXING CRITICAL ISSUES
 
 ### **Step 1: Fix server.js (15 min)**
+
 ```bash
 cd /path/to/OutGear/backend/src
 
@@ -478,18 +523,21 @@ cd /path/to/OutGear/backend/src
 ```
 
 ### **Step 2: Fix routes (10 min)**
+
 ```bash
 # Edit routes/productRoutes.js
 # Add missing import or remove router.post()
 ```
 
 ### **Step 3: Create checkout routes (30 min)**
+
 ```bash
 # Create routes/checkoutRoutes.js
 # Create controllers/checkoutController.js
 ```
 
 ### **Step 4: Test Everything**
+
 ```bash
 cd /backend
 npm run dev
@@ -500,6 +548,7 @@ curl http://localhost:5000/api/products
 ```
 
 ### **Step 5: Test Frontend**
+
 ```bash
 cd /frontend
 npm run dev
@@ -547,13 +596,15 @@ Anda sudah memiliki 3 dokumentasi lengkap:
 **Your project is on the right track!** Dengan fixing critical issues dan optimization yang tepat, OutGear akan menjadi professional e-commerce platform.
 
 **Key Recommendations**:
+
 1. Start dengan critical fixes (Week 1)
 2. Don't skip error handling - users akan appreciate it
 3. Code reusability adalah kunci untuk maintainability
 4. Mobile responsiveness tidak boleh dikompromikan
 5. Testing sebelum production adalah mandatory
 
-**Remember**: 
+**Remember**:
+
 - Better code today = Easier maintenance tomorrow
 - User experience matters = Good design is investment
 - Performance matters = Pagination & optimization needed
