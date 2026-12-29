@@ -1,280 +1,190 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import Reveal from "../components/Reveal.jsx";
+import ProductCard from "../components/ProductCard.jsx";
+import QuickView from "../components/QuickView.jsx";
+import { api } from "../services/api.js";
+import { useApi } from "../hooks/useApi.js";
+import { fallbackProducts } from "../utils/fallbackData.js";
+import { getCategoryImage } from "../utils/productImages.js";
 import {
   ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  Headset,
+  Check,
   CreditCard,
+  Headset,
   RefreshCcw,
   ShieldCheck,
-  Star,
 } from "../components/Icons.jsx";
 
-const slides = [
+const stats = [
+  { value: "120+", label: "produk teruji" },
+  { value: "4.9", label: "rating penyewa" },
+  { value: "24j", label: "respon tim" },
+];
+
+const features = [
   {
-    eyebrow: "OutGear Outdoor Gear",
-    title: "Perlengkapan Outdoor Premium untuk Petualangan Sejati",
-    description:
-      "Sewa atau beli tenda, carrier, sepatu, dan perlengkapan hiking berkualitas — dikurasi untuk pendaki profesional maupun pemula.",
-    image:
-      "https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&q=80&w=2000",
+    icon: <ShieldCheck size={22} />,
+    no: "01",
+    title: "Garansi seumur hidup",
+    desc: "Untuk setiap tas dan carrier.",
   },
   {
-    eyebrow: "Sewa & Beli Peralatan",
-    title: "Tenda Lapangan Siap Menemani Setiap Ekspedisi",
-    description:
-      "Dari shelter hingga headlamp, semua alat dipastikan layak pakai, bersih, dan siap menemani perjalanan Anda.",
-    image:
-      "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&q=80&w=2000",
+    icon: <CreditCard size={22} />,
+    no: "02",
+    title: "Pembayaran fleksibel",
+    desc: "Transfer, QRIS, atau e-wallet.",
+  },
+  {
+    icon: <RefreshCcw size={22} />,
+    no: "03",
+    title: "Penukaran mudah",
+    desc: "Tujuh hari setelah sewa.",
+  },
+  {
+    icon: <Headset size={22} />,
+    no: "04",
+    title: "Respon cepat",
+    desc: "Tim kami siap membantu.",
   },
 ];
 
-const testimonials = [
-  {
-    name: "Rizky Pratama",
-    org: "Komunitas Pendaki Bandung",
-    quote:
-      "Kualitas tenda dan carrier dari OutGear sangat memuaskan. Proses sewa mudah dan alat dalam kondisi prima!",
-  },
-  {
-    name: "Sari Dewi",
-    org: "Travel Blogger",
-    quote:
-      "Sewa jaket dan sepatu hiking di OutGear sangat praktis. Harga terjangkau dan pelayanannya ramah sekali.",
-  },
-  {
-    name: "Ahmad Fauzi",
-    org: "Mapala Universitas Indonesia",
-    quote:
-      "Kami rutin menyewa peralatan ekspedisi untuk kegiatan kampus. OutGear selalu menjadi andalan kami.",
-  },
+const fieldNotes = [
+  "Diuji di jalur nyata, bukan di ruang rapat.",
+  "Dirawat sebelum dan sesudah setiap sewa.",
+  "Dipilih untuk iklim Indonesia.",
 ];
 
 export default function Home() {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [paused, setPaused] = useState(false);
-
-  useEffect(() => {
-    if (paused) return;
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
-    }, 6000);
-    return () => clearInterval(timer);
-  }, [currentSlide, paused]);
-
-  const nextSlide = () =>
-    setCurrentSlide((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
-  const prevSlide = () =>
-    setCurrentSlide((prev) => (prev === 0 ? slides.length - 1 : prev - 1));
+  const [quickViewProduct, setQuickViewProduct] = useState(null);
+  const { data, error } = useApi(
+    (signal) => api.getProducts({ limit: 3 }, { signal }),
+    [],
+  );
+  const raw = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : null;
+  const products = raw && raw.length > 0 ? raw.slice(0, 3) : error ? fallbackProducts.slice(0, 3) : [];
 
   return (
-    <main>
-      {/* 1. HERO SLIDER */}
-      <section
-        className="hero-slider"
-        aria-roledescription="carousel"
-        aria-label="Sorotan OutGear"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        onFocusCapture={() => setPaused(true)}
-        onBlurCapture={() => setPaused(false)}
-      >
-        <div
-          className="slides-container"
-          style={{ transform: `translateX(-${currentSlide * 100}%)` }}
-        >
-          {slides.map((slide, index) => (
-            <div
-              key={index}
-              className="slide"
-              role="group"
-              aria-roledescription="slide"
-              aria-label={`${index + 1} dari ${slides.length}`}
-              aria-hidden={currentSlide !== index}
-              style={{ backgroundImage: `url(${slide.image})` }}
-            >
-              <div className="slide-content">
-                <span className="slide-eyebrow">{slide.eyebrow}</span>
-                <h1>{slide.title}</h1>
-                <p className="slide-desc">{slide.description}</p>
-                <div className="slide-actions">
-                  <Link
-                    to="/products"
-                    className="btn-hero btn-hero-primary"
-                    tabIndex={currentSlide === index ? 0 : -1}
-                  >
-                    Belanja Sekarang
-                    <ArrowRight size={18} />
-                  </Link>
-                  <Link
-                    to="/kategori"
-                    className="btn-hero btn-hero-secondary"
-                    tabIndex={currentSlide === index ? 0 : -1}
-                  >
-                    Jelajahi Kategori
-                  </Link>
-                </div>
-              </div>
-            </div>
-          ))}
+    <main className="v2-home">
+      <section className="v2-hero">
+        <div className="v2-hero-copy">
+          <span className="v2-eyebrow">Sejak 2023 · Diuji di jalur nyata</span>
+          <h1>
+            Perlengkapan untuk perjalanan yang <em>lebih jauh.</em>
+          </h1>
+          <p className="v2-hero-desc">
+            Tenda, carrier, dan alas kaki yang siap menemani setiap jalur—dipilih,
+            dirawat, dan diuji oleh orang yang benar-benar mendaki.
+          </p>
+          <div className="v2-hero-actions">
+            <Link to="/products" className="v2-btn v2-btn-primary">
+              Jelajahi katalog <ArrowRight size={16} />
+            </Link>
+            <Link to="/tentang" className="v2-btn v2-btn-ghost">
+              Cara menyewa →
+            </Link>
+          </div>
         </div>
 
-        <button
-          className="slider-btn prev"
-          onClick={prevSlide}
-          aria-label="Slide sebelumnya"
-        >
-          <ChevronLeft size={22} />
-        </button>
-        <button
-          className="slider-btn next"
-          onClick={nextSlide}
-          aria-label="Slide berikutnya"
-        >
-          <ChevronRight size={22} />
-        </button>
-
-        <div className="slider-dots">
-          {slides.map((_, index) => (
-            <button
-              key={index}
-              type="button"
-              className={`dot ${currentSlide === index ? "active" : ""}`}
-              aria-label={`Ke slide ${index + 1}`}
-              aria-current={currentSlide === index}
-              onClick={() => setCurrentSlide(index)}
+        <div className="v2-hero-visual">
+          <div className="v2-hero-image-wrap">
+            <img
+              src={getCategoryImage("tenda")}
+              alt="Tenda gunung siap untuk ekspedisi"
             />
-          ))}
+            <span className="v2-hero-tag top">Paling dicari</span>
+            <span className="v2-hero-tag bottom">
+              <Check size={13} /> Gratis pemasangan tenda
+            </span>
+          </div>
+          <div className="v2-hero-card">
+            <span className="v2-hero-card-label">Tenda · 2 Person</span>
+            <strong>Tenda 2 Person Premium</strong>
+            <span className="v2-hero-card-price">
+              Sewa Rp60.000 / hari · Beli Rp850.000
+            </span>
+            <Link to="/product/tenda-2p" className="v2-hero-card-link">
+              Lihat detail <ArrowRight size={13} />
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* 2. WELCOME FEATURES (4 IKON) */}
+      <section className="v2-stats" aria-label="Statistik OutGear">
+        {stats.map((s) => (
+          <div key={s.label} className="v2-stat">
+            <strong>{s.value}</strong>
+            <span>{s.label}</span>
+          </div>
+        ))}
+      </section>
+
       <Reveal>
-        <section className="features-bar">
-          <div className="feature-item">
-            <span className="feature-icon">
-              <ShieldCheck size={28} />
-            </span>
-            <h4>
-              Garansi Tas
-              <br />
-              Seumur Hidup
-            </h4>
-          </div>
+        <section className="v2-features">
+          {features.map((f) => (
+            <article key={f.title} className="v2-feature">
+              <span className="v2-feature-icon">{f.icon}</span>
+              <span className="v2-feature-no">{f.no}</span>
+              <h3>{f.title}</h3>
+              <p>{f.desc}</p>
+            </article>
+          ))}
+        </section>
+      </Reveal>
 
-          <div className="feature-item">
-            <span className="feature-icon">
-              <CreditCard size={28} />
-            </span>
-            <h4>
-              Pembayaran
-              <br />
-              Mudah
-            </h4>
+      <section className="v2-section">
+        <Reveal>
+          <div className="v2-section-head">
+            <div>
+              <span className="v2-eyebrow">Katalog pilihan</span>
+              <h2>Perlengkapan yang layak dibawa.</h2>
+            </div>
+            <Link to="/products" className="v2-text-link">
+              Lihat semua <ArrowRight size={15} />
+            </Link>
           </div>
-
-          <div className="feature-item">
-            <span className="feature-icon">
-              <RefreshCcw size={28} />
-            </span>
-            <h4>
-              Kemudahan
-              <br />
-              Penukaran
-            </h4>
+        </Reveal>
+        {products.length > 0 && (
+          <div className="catalog-grid v2-home-grid">
+            {products.map((p, index) => (
+              <Reveal key={p.id || p._id} delay={index * 60}>
+                <ProductCard product={p} onQuickView={setQuickViewProduct} />
+              </Reveal>
+            ))}
           </div>
+        )}
+      </section>
 
-          <div className="feature-item">
-            <span className="feature-icon">
-              <Headset size={28} />
-            </span>
-            <h4>Fast Respon</h4>
+      <Reveal>
+        <section className="v2-editorial">
+          <div className="v2-editorial-copy">
+            <span className="v2-eyebrow">Catatan dari lapangan</span>
+            <h2>Barang bagus tidak perlu banyak bicara. Ia bekerja.</h2>
+            <p>
+              Kami memilih perlengkapan dari bahan yang tahan cuaca, mudah dirawat,
+              dan tidak membebani perjalanan.
+            </p>
+            <Link to="/tentang" className="v2-btn v2-btn-light">
+              Baca filosofi kami <ArrowRight size={16} />
+            </Link>
+          </div>
+          <div className="v2-editorial-list">
+            {fieldNotes.map((note, index) => (
+              <div key={note} className="v2-editorial-item">
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <p>{note}</p>
+              </div>
+            ))}
           </div>
         </section>
       </Reveal>
 
-      {/* 3. TEASER KATEGORI & TENTANG */}
-      <section className="home-teaser">
-        <Reveal delay={0} direction="left">
-          <article className="teaser-card">
-            <span className="teaser-index">01</span>
-            <span className="teaser-eyebrow">Katalog</span>
-            <h3>Jelajahi Berbagai Kategori</h3>
-            <p>
-              Tenda, carrier, sepatu, kompor, jaket, hingga headlamp — semua
-              tersedia untuk disewa atau dibeli.
-            </p>
-            <Link to="/kategori" className="teaser-link">
-              Lihat Semua Kategori
-              <ArrowRight size={16} />
-            </Link>
-          </article>
-        </Reveal>
-        <Reveal delay={120} direction="right">
-          <article className="teaser-card alt">
-            <span className="teaser-index">02</span>
-            <span className="teaser-eyebrow">Perusahaan</span>
-            <h3>Kenali OutGear Lebih Dekat</h3>
-            <p>
-              Cerita, visi, dan misi kami untuk menjadi kekuatan industri
-              outdoor Indonesia.
-            </p>
-            <Link to="/tentang" className="teaser-link">
-              Tentang Kami
-              <ArrowRight size={16} />
-            </Link>
-          </article>
-        </Reveal>
-      </section>
-
-      {/* 4. TESTIMONIALS */}
-      <section className="testimonial-section">
-        <Reveal>
-          <div className="section-heading">
-            <span className="section-eyebrow">Testimoni</span>
-            <h2 className="section-title">Mereka Yang Mempercayai Kami</h2>
-          </div>
-        </Reveal>
-        <div className="testimonial-grid">
-          {testimonials.map((t, i) => (
-            <Reveal key={i} delay={i * 120} direction="up">
-              <article className="testimonial-card">
-                <div
-                  className="testimonial-stars"
-                  aria-label="5 dari 5 bintang"
-                >
-                  {Array.from({ length: 5 }).map((_, starIndex) => (
-                    <Star
-                      key={starIndex}
-                      size={15}
-                      fill="currentColor"
-                      strokeWidth={1.5}
-                    />
-                  ))}
-                </div>
-                <p className="testimonial-text">{t.quote}</p>
-                <div className="testimonial-author">
-                  <div className="testimonial-avatar">
-                    {t.name.charAt(0)}
-                  </div>
-                  <div>
-                    <strong className="testimonial-name">{t.name}</strong>
-                    <span className="testimonial-org">{t.org}</span>
-                  </div>
-                </div>
-              </article>
-            </Reveal>
-          ))}
-        </div>
-      </section>
+      {quickViewProduct && (
+        <QuickView
+          product={quickViewProduct}
+          onClose={() => setQuickViewProduct(null)}
+        />
+      )}
     </main>
   );
 }

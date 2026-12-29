@@ -8,7 +8,9 @@ import {
   restoreStock,
   canTransitionStatus,
   ORDER_STATUS,
+  SERVICE_FEE,
   TAX_RATE,
+  computeDiscount,
 } from "../services/orderService.js";
 import { AppError } from "../middleware/errorHandler.js";
 
@@ -23,7 +25,8 @@ export const createOrder = async (req, res, next) => {
   session.startTransaction();
 
   try {
-    const { customer, items, destination, deliveryType, paymentMethod } = req.body;
+    const { customer, items, destination, deliveryType, paymentMethod, promoCode } =
+      req.body;
 
     const { lines, subtotal } = await verifyAndPriceItems(items, session);
     await deductStock(items, session);
@@ -31,13 +34,21 @@ export const createOrder = async (req, res, next) => {
     const deliveryFee =
       deliveryType === "pickup" ? 0 : computeDeliveryFee(destination);
     const tax = Math.round(subtotal * TAX_RATE);
-    const totalAmount = subtotal + tax + deliveryFee;
+    const serviceFee = SERVICE_FEE;
+    const discount = computeDiscount(subtotal, promoCode);
+    const totalAmount = Math.max(
+      0,
+      subtotal + tax + deliveryFee + serviceFee - discount,
+    );
+    const normalizedPromo = discount > 0 ? String(promoCode).trim().toUpperCase() : "";
 
     const serverPricing = buildServerPricing(req.body, {
       lines,
       subtotal,
       tax,
       deliveryFee,
+      serviceFee,
+      discount,
       totalAmount,
     });
 
@@ -52,6 +63,9 @@ export const createOrder = async (req, res, next) => {
           tax,
           deliveryType,
           deliveryFee,
+          serviceFee,
+          discount,
+          promoCode: normalizedPromo,
           totalAmount,
           destination,
           paymentMethod,
@@ -202,6 +216,42 @@ export const getMyOrders = async (req, res, next) => {
         pages: Math.ceil(total / limitNum),
       },
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getCustomers = async (_req, res, next) => {
+  try {
+    const customers = await Order.aggregate([
+      {
+        $match: {
+          $or: [
+            { "customer.email": { $nin: [null, ""] } },
+            { "customer.phone": { $nin: [null, ""] } },
+          ],
+        },
+      },
+      {
+        $sort: { createdAt: -1 },
+      },
+      {
+        $group: {
+          _id: { $ifNull: ["$customer.email", "$customer.phone"] },
+          name: { $first: "$customer.name" },
+          email: { $first: "$customer.email" },
+          phone: { $first: "$customer.phone" },
+          address: { $first: "$customer.address" },
+          orders: { $sum: 1 },
+          totalSpent: { $sum: "$totalAmount" },
+          lastOrderAt: { $first: "$createdAt" },
+        },
+      },
+      { $sort: { lastOrderAt: -1 } },
+      { $limit: 100 },
+    ]);
+
+    res.json({ success: true, data: customers });
   } catch (error) {
     next(error);
   }

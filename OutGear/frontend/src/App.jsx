@@ -15,6 +15,7 @@ import Register from "./pages/Register.jsx";
 import Account from "./pages/Account.jsx";
 import OrderTracking from "./pages/OrderTracking.jsx";
 import Admin from "./pages/Admin.jsx";
+import Cart from "./pages/Cart.jsx";
 
 export default function App() {
   return (
@@ -31,6 +32,7 @@ export default function App() {
           <Route path="/product/:id" element={<ProductDetail />} />
           <Route path="/kategori" element={<Kategori />} />
           <Route path="/tentang" element={<Tentang />} />
+          <Route path="/cart" element={<Cart />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
@@ -44,6 +46,14 @@ export default function App() {
           />
           <Route
             path="/admin"
+            element={
+              <ProtectedRoute admin>
+                <Admin />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/orders"
             element={
               <ProtectedRoute admin>
                 <Admin />

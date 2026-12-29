@@ -1,32 +1,69 @@
 import { useState } from "react";
-import { api } from "../services/api.js";
-import { useApi } from "../hooks/useApi.js";
-import { fallbackProducts, categoryList } from "../utils/fallbackData.js";
+import { Link } from "react-router-dom";
 import Reveal from "../components/Reveal.jsx";
+import { ArrowRight } from "../components/Icons.jsx";
 
 const milestones = [
-  { year: "2023", label: "OutGear didirikan di Bandung, Jawa Barat." },
-  { year: "2024", label: "Merilis layanan sewa & beli online untuk 6 kategori alat outdoor." },
-  { year: "2025", label: "Mencapai 500+ transaksi sukses dari seluruh Indonesia." },
-  { year: "2026", label: "Meluncurkan platform e-commerce baru dengan fitur lebih interaktif." },
+  {
+    year: "2023",
+    title: "OutGear lahir di Bandung",
+    desc: "Dari satu ransel, satu tenda, dan lima penyewa pertama.",
+  },
+  {
+    year: "2024",
+    title: "Katalog bertambah",
+    desc: "Carrier, sepatu, dan alat masak mulai masuk.",
+  },
+  {
+    year: "2025",
+    title: "Layanan sewa penuh",
+    desc: "Pemesanan, pembayaran, dan pengembalian dalam satu alur.",
+  },
+  {
+    year: "2026",
+    title: "Toko dan sewa online",
+    desc: "Satu tempat untuk membeli atau menyewa perlengkapan.",
+  },
+];
+
+const principles = [
+  {
+    no: "01",
+    title: "Tahan lama",
+    desc: "Barang yang bertahan, bukan musiman.",
+  },
+  {
+    no: "02",
+    title: "Jujur soal kondisi",
+    desc: "Kalau ada bekas, kami bilang. Tidak ada kejutan.",
+  },
+  {
+    no: "03",
+    title: "Siap dipakai",
+    desc: "Dibersihkan, diperiksa, dan siap dibawa.",
+  },
 ];
 
 const faqItems = [
   {
     q: "Bagaimana cara menyewa alat di OutGear?",
-    a: "Pilih produk → pilih tanggal sewa → masukkan ke keranjang → lakukan pembayaran simulasi. Stok alat dijamin tersedia sesuai jadwal yang dipilih.",
+    a: "Pilih barang, tentukan tanggal, lalu bayar. Kami siapkan sebelum pickup.",
+  },
+  {
+    q: "Apa saja syarat sewa?",
+    a: "KTP, nomor aktif, dan deposit yang dikembalikan setelah barang kembali.",
   },
   {
     q: "Apakah ada deposit?",
-    a: "Ya, setiap item sewa dikenakan biaya jaminan (deposit) sebesar Rp 50.000 per item. Deposit akan dikembalikan sepenuhnya saat barang dikembalikan dalam kondisi baik.",
+    a: "Ya, setiap item sewa dikenakan deposit sebesar Rp 50.000 per item. Deposit dikembalikan sepenuhnya setelah barang kembali dalam kondisi baik.",
   },
   {
     q: "Berapa lama durasi minimum sewa?",
-    a: "Durasi minimum sewa adalah 1 hari. Perhitungan durasi otomatis berdasarkan tanggal mulai dan selesai yang Anda pilih.",
+    a: "Satu hari. Untuk ekspedisi panjang, hubungi kami untuk harga khusus.",
   },
   {
-    q: "Bagaimana cara pembayaran?",
-    a: "Saat ini pembayaran dilakukan melalui simulasi online. Untuk pengembangan selanjutnya, sistem akan mendukung berbagai metode pembayaran digital.",
+    q: "Bagaimana pengembaliannya?",
+    a: "Kembalikan di toko atau kirim kembali. Kami cek kondisi bersama.",
   },
   {
     q: "Bisakah saya membeli putus alat?",
@@ -34,112 +71,103 @@ const faqItems = [
   },
 ];
 
-const stats = [
-  { number: "6", label: "Kategori Alat" },
-  { number: "24/7", label: "Layanan Online" },
-  { number: "100%", label: "Garansi Kualitas" },
-  { number: "1000+", label: "Produk Terjual & Disewa" },
-];
-
 export default function Tentang() {
   const [openFaq, setOpenFaq] = useState(null);
-
-  const { data } = useApi((signal) => api.getProducts({ limit: 100 }, { signal }), []);
-  const raw = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : null;
-  const source = raw && raw.length ? raw : fallbackProducts;
-  const liveCount = source.length;
-  const kategoriCount = categoryList.filter((c) => c.value).length;
 
   const toggleFaq = (i) => setOpenFaq((prev) => (prev === i ? null : i));
 
   return (
-    <main>
-      <section className="page-hero">
-        <h1>Tentang OutGear</h1>
-        <p>Kami hadir untuk mendukung petualangan Anda dengan perlengkapan outdoor terbaik.</p>
+    <main className="v2-about">
+      <section className="v2-about-hero">
+        <nav className="v2-breadcrumb" aria-label="Breadcrumb">
+          <Link to="/">Beranda</Link>
+          <span>/</span>
+          <span>Tentang</span>
+        </nav>
+        <span className="v2-eyebrow">Tentang OutGear</span>
+        <h1>
+          Kami percaya perjalanan terbaik dimulai dari perlengkapan yang bisa
+          dipercaya.
+        </h1>
+        <p>
+          Sejak 2023, OutGear merawat dan menyewakan perlengkapan outdoor yang
+          benar-benar dipakai di jalur.
+        </p>
+        <span className="v2-about-location">Bandung, Indonesia</span>
       </section>
 
-      {/* Story */}
-      <Reveal>
-        <section className="tentang-block">
-          <h2>The Story Behind</h2>
-          <p>
-            Berawal dari sebuah pemikiran, ide dan mimpi serta keyakinan memberikan
-            yang terbaik untuk alam dan negeri, OutGear pun lahir menjadi sebuah
-            kekuatan baru dalam industri perlengkapan alam terbuka. Hingga saat ini,
-            kami masih berkarya untuk memberikan segala kemampuan terbaik agar menjadi
-            salah satu kekuatan industri outdoor di Indonesia.
-          </p>
-        </section>
-      </Reveal>
-
-      {/* Stats */}
-      <section className="tentang-stats">
-        {stats.map((s, i) => (
-          <Reveal key={s.label} delay={i * 80} className="tentang-stat-item">
-            <strong>
-              {i === 0 ? kategoriCount : liveCount > 2 ? `${liveCount}+` : s.number}
-            </strong>
-            <span>{s.label}</span>
-          </Reveal>
-        ))}
-      </section>
-
-      {/* Visi & Misi */}
-      <div className="tentang-blocks-two">
-        <Reveal delay={100}>
-          <section className="tentang-block card-block">
-            <h2>Visi</h2>
+      <section className="v2-about-story">
+        <Reveal>
+          <div>
+            <span className="v2-eyebrow">Cerita kami</span>
+            <h2>The Story Behind</h2>
+            <h3>Berawal dari satu tas yang tak pernah kembali.</h3>
             <p>
-              Menjadi sebuah produk mendunia dalam produk petualangan khususnya
-              lifestyle outdoor.
+              Kami mulai dari satu pertanyaan sederhana: kenapa perlengkapan bagus
+              sulit diakses? OutGear lahir untuk membuat perlengkapan yang layak
+              dipakai bisa disewa atau dibeli tanpa drama.
             </p>
-          </section>
+            <p>
+              Sampai hari ini, setiap barang dicek, dibersihkan, dan dicatat sebelum
+              berpindah tangan.
+            </p>
+            <span className="v2-about-sign">— Raka &amp; tim OutGear</span>
+          </div>
         </Reveal>
-        <Reveal delay={200}>
-          <section className="tentang-block card-block">
-            <h2>Misi</h2>
-            <ul>
-              <li>
-                Berinvestasi dalam pengembangan produk berkarakter serta
-                memperhatikan kriteria untuk menjadi yang terbaik.
-              </li>
-              <li>
-                Mengembangkan sistem e-commerce yang modern dan responsif.
-              </li>
-              <li>
-                Memperluas cakupan kriteria produk tema teknis, lifestyle, dan
-                adventure.
-              </li>
-              <li>
-                Menyediakan produk-produk berkualitas dan memuaskan untuk
-                kebutuhan pelanggan.
-              </li>
-            </ul>
-          </section>
-        </Reveal>
-      </div>
+      </section>
 
-      {/* Timeline */}
-      <section className="tentang-block">
-        <h2>Perjalanan Kami</h2>
-        <div className="timeline">
+      <section className="v2-about-principles">
+        <div className="v2-section-head">
+          <div>
+            <span className="v2-eyebrow">Prinsip kerja</span>
+            <h2>Tiga hal yang kami pegang</h2>
+          </div>
+        </div>
+        <div className="v2-principles-grid">
+          {principles.map((p, i) => (
+            <Reveal key={p.no} delay={i * 80}>
+              <article className="v2-principle">
+                <span className="v2-principle-no">{p.no}</span>
+                <h3>{p.title}</h3>
+                <p>{p.desc}</p>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      <section className="v2-timeline-section">
+        <div className="v2-section-head">
+          <div>
+            <span className="v2-eyebrow">Perjalanan</span>
+            <h2>Perjalanan Kami</h2>
+            <p className="v2-section-sub">Dari ransel ke seluruh Indonesia.</p>
+          </div>
+        </div>
+        <div className="v2-timeline">
           {milestones.map((m, i) => (
-            <Reveal key={m.year} delay={i * 100} className="timeline-item" as="div">
-              <div className="timeline-dot" />
-              <div className="timeline-content">
-                <span className="timeline-year">{m.year}</span>
-                <p>{m.label}</p>
+            <Reveal key={m.year} delay={i * 80}>
+              <div className="v2-timeline-item">
+                <span className="v2-timeline-year">{m.year}</span>
+                <div className="v2-timeline-dot" />
+                <div>
+                  <strong>{m.title}</strong>
+                  <p>{m.desc}</p>
+                </div>
               </div>
             </Reveal>
           ))}
         </div>
       </section>
 
-      {/* FAQ */}
-      <section className="tentang-block">
-        <h2>Pertanyaan Umum</h2>
-        <div className="faq-list">
+      <section className="v2-faq-section">
+        <div className="v2-section-head">
+          <div>
+            <span className="v2-eyebrow">FAQ</span>
+            <h2>Pertanyaan yang sering muncul.</h2>
+          </div>
+        </div>
+        <div className="faq-list v2-faq-list">
           {faqItems.map((item, i) => {
             const isOpen = openFaq === i;
             return (
@@ -163,17 +191,19 @@ export default function Tentang() {
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="tentang-cta">
-        <h3>Ada pertanyaan lebih lanjut?</h3>
-        <p>Hubungi kami langsung via WhatsApp untuk bantuan segera.</p>
+      <section className="v2-cta-band">
+        <div>
+          <span className="v2-eyebrow">Masih ada pertanyaan?</span>
+          <h2>Hubungi kami.</h2>
+          <p>Tim kami siap membantu perjalananmu.</p>
+        </div>
         <a
           href="https://wa.me/628123456789"
           target="_blank"
           rel="noreferrer"
-          className="btn-primary"
+          className="v2-btn v2-btn-light"
         >
-          Chat via WhatsApp
+          Hubungi kami <ArrowRight size={16} />
         </a>
       </section>
     </main>

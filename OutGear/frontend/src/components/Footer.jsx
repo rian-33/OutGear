@@ -1,15 +1,6 @@
 import { useState } from "react";
-import {
-  Check,
-  Clock,
-  Facebook,
-  Instagram,
-  Mail,
-  MapPin,
-  MessageCircle,
-  TikTok,
-  Youtube,
-} from "./Icons.jsx";
+import { Link } from "react-router-dom";
+import { Check, Clock, Instagram, Mail, MapPin, TikTok, Youtube } from "./Icons.jsx";
 
 export default function Footer() {
   const [email, setEmail] = useState("");
@@ -25,111 +16,103 @@ export default function Footer() {
   };
 
   return (
-    <footer className="footer-complex">
-      <div className="footer-top">
-        <div className="footer-brand-block">
-          <span className="logo-text">
+    <footer className="v2-footer">
+      <div className="v2-footer-top">
+        <div className="v2-footer-brand">
+          <span className="v2-footer-logo">
             Out<strong>Gear</strong>
           </span>
-          <p className="footer-tagline">
-            Peralatan outdoor premium untuk setiap petualangan — sewa atau beli
-            dengan kualitas yang bisa diandalkan.
+          <p>
+            Peralatan outdoor yang diuji di jalur sebenarnya. Sewa atau beli,
+            tanpa drama.
           </p>
-          <div className="footer-hours">
-            <Clock size={17} />
-            <div>
-              <strong>Jam Operasional</strong>
-              <span>Senin–Jumat 08.00–16.00 · Sabtu 08.00–13.00 WIB</span>
-            </div>
-          </div>
         </div>
 
-        <div className="footer-newsletter">
-          <h3>Dapatkan Info Promo & Produk Terbaru</h3>
-          <p>Berlangganan newsletter untuk diskon eksklusif dan tips outdoor.</p>
+        <div className="v2-footer-news">
+          <h4>Surat dari lapangan.</h4>
+          <p>Promo, cerita, dan catatan perlengkapan—sebulan sekali.</p>
           {subscribed ? (
-            <p className="newsletter-success" role="status" aria-live="polite">
-              <Check size={16} />
-              Terima kasih, langganan berhasil!
+            <p className="v2-newsletter-success" role="status" aria-live="polite">
+              <Check size={16} /> Terima kasih, langganan berhasil!
             </p>
           ) : (
-            <form className="newsletter-form" onSubmit={handleSubscribe}>
+            <form onSubmit={handleSubscribe}>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Masukkan email Anda"
+                placeholder="Email kamu"
                 aria-label="Email untuk newsletter"
                 required
               />
-              <button type="submit" className="newsletter-btn">
-                Berlangganan
-              </button>
+              <button type="submit">Berlangganan</button>
             </form>
           )}
         </div>
-      </div>
 
-      <div className="footer-grid">
-        <div className="footer-links">
-          <h4>Informasi</h4>
-          <a href="#">Syarat & Ketentuan Garansi</a>
-          <a href="#">FAQ Point</a>
-          <a href="#">Kebijakan Privasi</a>
+        <div className="v2-footer-col">
+          <h4>Jelajahi</h4>
+          <Link to="/products">Katalog</Link>
+          <Link to="/kategori">Kategori</Link>
+          <Link to="/tentang">Tentang</Link>
+          <Link to="/account">Lacak pesanan</Link>
         </div>
 
-        <div className="footer-links">
-          <h4>Layanan</h4>
-          <a href="#">Pengiriman</a>
-          <a href="#">Pengembalian</a>
-          <a href="#">Garansi</a>
-          <a href="#">Lacak Pesanan</a>
+        <div className="v2-footer-col">
+          <h4>Bantuan</h4>
+          <Link to="/tentang">Garansi</Link>
+          <Link to="/tentang">Pengembalian</Link>
+          <Link to="/tentang">FAQ</Link>
+          <a href="mailto:support@outgear.id">Hubungi kami</a>
         </div>
 
-        <div className="footer-contact">
-          <h4>Hubungi Kami</h4>
-          <a href="#">
-            <MessageCircle size={16} />
-            WhatsApp Kami
+        <div className="v2-footer-col">
+          <h4>Kontak</h4>
+          <a href="https://wa.me/628123456789" target="_blank" rel="noreferrer">
+            WhatsApp
           </a>
-          <a href="mailto:support@outgear.com">
-            <Mail size={16} />
-            support@outgear.com
+          <a href="mailto:support@outgear.id">
+            <Mail size={14} /> support@outgear.id
           </a>
-          <span className="footer-address">
-            <MapPin size={16} />
-            Bandung, Jawa Barat
+          <span className="v2-footer-static">
+            <MapPin size={14} /> Bandung, Indonesia
           </span>
         </div>
 
-        <div className="footer-social">
-          <h4>Ikuti Kami</h4>
-          <div className="footer-social-row">
-            <a href="#" aria-label="YouTube">
-              <Youtube size={18} />
-            </a>
-            <a href="#" aria-label="Instagram">
-              <Instagram size={18} />
-            </a>
-            <a href="#" aria-label="Facebook">
-              <Facebook size={18} />
-            </a>
-            <a href="#" aria-label="TikTok">
-              <TikTok size={18} />
-            </a>
-          </div>
+        <div className="v2-footer-col">
+          <h4>Ikuti</h4>
+          <a
+            href="https://instagram.com"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Instagram"
+          >
+            <Instagram size={14} /> Instagram
+          </a>
+          <a
+            href="https://tiktok.com"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="TikTok"
+          >
+            <TikTok size={14} /> TikTok
+          </a>
+          <a
+            href="https://youtube.com"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="YouTube"
+          >
+            <Youtube size={14} /> YouTube
+          </a>
         </div>
       </div>
 
-      <div className="footer-bottom">
-        <span>Copyright 2026 © OutGear Outdoor. All Rights Reserved.</span>
-        <div className="footer-payments" aria-label="Metode pembayaran">
-          <span>Visa</span>
-          <span>Mastercard</span>
-          <span>BCA</span>
-          <span>Mandiri</span>
-          <span>GoPay</span>
-          <span>OVO</span>
+      <div className="v2-footer-bottom">
+        <span>© 2026 OutGear Outdoor. Semua hak dilindungi.</span>
+        <div className="v2-footer-hours">
+          <Clock size={14} />
+          <span>Senin–Jumat, 08.00–16.00 WIB</span>
         </div>
       </div>
     </footer>

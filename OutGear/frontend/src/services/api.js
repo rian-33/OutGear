@@ -134,6 +134,10 @@ export const api = {
     return apiCall(`/checkout/orders?${query}`);
   },
 
+  getCustomers: () => {
+    return apiCall("/checkout/orders/customers");
+  },
+
   updateOrderStatus: (orderNo, status) => {
     return apiCall(`/checkout/orders/${orderNo}/status`, {
       method: "PATCH",

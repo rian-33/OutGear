@@ -9,17 +9,20 @@ dotenv.config();
 mongoose
   .connect(process.env.MONGO_URI)
   .then(async () => {
-    console.log("Menghapus data lama...");
-    await Product.deleteMany({});
-    await User.deleteMany({ role: "admin" });
-
-    console.log("Memasukkan data produk...");
-    await Product.insertMany(
-      products.map((p) => ({
-        ...p,
-        description: "",
-        category: p.category.toLowerCase(),
-      })),
+    console.log("Menyiapkan data produk...");
+    await Promise.all(
+      products.map((p) =>
+        Product.updateOne(
+          { id: p.id },
+          {
+            $set: {
+              ...p,
+              category: p.category.toLowerCase(),
+            },
+          },
+          { upsert: true },
+        ),
+      ),
     );
 
     const adminEmail = (process.env.ADMIN_EMAIL || "admin@outgear.com").toLowerCase();

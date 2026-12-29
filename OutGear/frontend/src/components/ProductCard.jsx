@@ -3,6 +3,7 @@ import { useCart } from "../context/CartContext.jsx";
 import { useToast } from "./Toast.jsx";
 import { getProductImage, getCategoryImage, formatRupiah } from "../utils/productImages.js";
 import { getCategoryLabel } from "../utils/fallbackData.js";
+import { Star } from "./Icons.jsx";
 
 export default function ProductCard({ product, onQuickView }) {
   const { addToCart } = useCart();
@@ -10,9 +11,15 @@ export default function ProductCard({ product, onQuickView }) {
 
   const id = product.id || product._id;
   const detailTo = `/product/${id}`;
+  const stock = Number(product.stock ?? 0);
+  const lowStock = stock > 0 && stock <= 3;
 
   const handleQuickBuy = (e) => {
     e.preventDefault();
+    if (stock <= 0) {
+      showToast("Stok produk sedang habis", "error");
+      return;
+    }
     addToCart(product, "buy");
     showToast("Produk ditambahkan ke keranjang!", "success");
   };
@@ -34,6 +41,11 @@ export default function ProductCard({ product, onQuickView }) {
           />
         </Link>
         <span className="category-tag">{getCategoryLabel(product.category)}</span>
+        {stock <= 0 ? (
+          <span className="v2-stock-pill out">Stok habis</span>
+        ) : lowStock ? (
+          <span className="v2-stock-pill low">Stok terbatas</span>
+        ) : null}
         {onQuickView && (
           <button
             className="quickview-btn"
@@ -62,6 +74,17 @@ export default function ProductCard({ product, onQuickView }) {
       </div>
 
       <div className="card-info">
+        <div className="v2-card-meta">
+          <span className="v2-card-rating">
+            <Star size={13} fill="currentColor" />{" "}
+            {Number(product.rating ?? 4.8).toFixed(1)}
+            {product.reviewCount ? ` (${product.reviewCount})` : ""}
+          </span>
+          <span className="v2-card-stock">
+            {stock > 0 ? `Stok ${stock}` : "Habis"}
+          </span>
+        </div>
+
         <Link to={detailTo}>
           <h3>{product.name}</h3>
         </Link>
@@ -71,18 +94,18 @@ export default function ProductCard({ product, onQuickView }) {
             <span className="price-label">Sewa / hari</span>
             <strong>Rp {formatRupiah(product.rentPrice)}</strong>
           </div>
-          <div className="price-row">
-            <span className="price-label">Beli</span>
+          <div className="price-row v2-buy-price">
+            <span className="price-label">Beli putus</span>
             <strong>Rp {formatRupiah(product.buyPrice)}</strong>
           </div>
         </div>
 
         <div className="card-actions">
           <Link to={detailTo} className="btn-rent">
-            Detail / Sewa
+            Lihat Detail
           </Link>
-          <button className="btn-buy" onClick={handleQuickBuy}>
-            + Beli
+          <button className="btn-buy" onClick={handleQuickBuy} disabled={stock <= 0}>
+            Beli
           </button>
         </div>
       </div>

@@ -29,6 +29,20 @@ export async function protect(req, _res, next) {
   }
 }
 
+export async function optionalProtect(req, _res, next) {
+  try {
+    const header = req.headers.authorization || "";
+    if (!header.startsWith("Bearer ")) return next();
+
+    const payload = jwt.verify(header.slice(7), env.jwtSecret);
+    const user = await User.findById(payload.sub);
+    if (user) req.user = user;
+    return next();
+  } catch {
+    return next();
+  }
+}
+
 export function adminOnly(req, _res, next) {
   if (req.user?.role !== "admin") {
     return next(new AppError("Akses khusus admin", 403));

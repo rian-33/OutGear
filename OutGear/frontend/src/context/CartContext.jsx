@@ -21,10 +21,9 @@ export function CartProvider({ children }) {
 
   function addToCart(product, mode, quantity = 1, rentalData = null) {
     const maxStock = Number.isFinite(product.stock) ? product.stock : Infinity;
-    const finalQuantity =
-      maxStock >= quantity ? quantity : Math.max(1, maxStock);
+    const finalQuantity = Math.min(quantity, maxStock);
 
-    if (finalQuantity <= 0) return;
+    if (!Number.isFinite(finalQuantity) || finalQuantity <= 0) return;
 
     const duration = rentalData?.duration || 1;
     const startDate = rentalData?.startDate || null;
@@ -38,6 +37,7 @@ export function CartProvider({ children }) {
     const item = {
       productId: product.id || product._id,
       name: product.name,
+      category: product.category,
       mode,
       quantity: finalQuantity,
       basePrice,
@@ -46,10 +46,22 @@ export function CartProvider({ children }) {
       startDate,
       endDate,
       duration,
+      stock: Number.isFinite(product.stock) ? product.stock : null,
       cartId: `${product.id || product._id}-${mode}-${Date.now()}`,
     };
 
     setCart((current) => [...current, item]);
+  }
+
+  function updateQuantity(cartId, quantity) {
+    setCart((current) =>
+      current.map((item) => {
+        if (item.cartId !== cartId) return item;
+        const max = Number.isFinite(item.stock) ? item.stock : Infinity;
+        const next = Math.min(Math.max(1, Number(quantity) || 1), max);
+        return { ...item, quantity: next };
+      }),
+    );
   }
 
   function removeFromCart(cartId) {
@@ -82,6 +94,7 @@ export function CartProvider({ children }) {
         totalDeposit,
         itemCount,
         addToCart,
+        updateQuantity,
         removeFromCart,
         clearCart,
       }}

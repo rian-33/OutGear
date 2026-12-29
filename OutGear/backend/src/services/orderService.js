@@ -6,7 +6,36 @@ import { calculateDistanceKm, calculateDeliveryFee } from "../utils/distance.js"
 export const RENT_DEPOSIT = 50000;
 export const STORE_COORDS = { lat: -5.1477, lng: 119.4327 };
 export const FLAT_DELIVERY_FEE = 50000;
+export const SERVICE_FEE = 5000;
 export const TAX_RATE = 0.1;
+export const PROMO_CODES = {
+  OUTGEAR10: { percent: 10, maxDiscount: 50000 },
+};
+
+export function computeDiscount(subtotal, promoCode) {
+  const code = String(promoCode || "").trim().toUpperCase();
+  const promo = PROMO_CODES[code];
+  if (!promo || !Number.isFinite(Number(subtotal))) return 0;
+  return Math.min(promo.maxDiscount, Math.round((Number(subtotal) * promo.percent) / 100));
+}
+
+export function resolveRentalDuration(item) {
+  const start = new Date(`${item.startDate || ""}T00:00:00Z`);
+  const end = new Date(`${item.endDate || ""}T00:00:00Z`);
+  if (
+    item.startDate &&
+    item.endDate &&
+    !Number.isNaN(start.getTime()) &&
+    !Number.isNaN(end.getTime())
+  ) {
+    if (end < start) {
+      throw new AppError("Tanggal selesai tidak boleh sebelum tanggal mulai", 400);
+    }
+    const days = Math.round((end - start) / (1000 * 60 * 60 * 24));
+    return Math.max(1, days);
+  }
+  return Number.isInteger(item.duration) && item.duration >= 1 ? item.duration : 1;
+}
 
 export const ORDER_STATUS = {
   waitingPayment: "Menunggu Pembayaran",
@@ -80,8 +109,9 @@ export async function verifyAndPriceItems(items, session) {
 
     let linePrice;
     let lineDeposit = 0;
+    let duration = 1;
     if (item.mode === "rent") {
-      const duration = item.duration && item.duration >= 1 ? item.duration : 1;
+      duration = resolveRentalDuration(item);
       linePrice = product.rentPrice * duration;
       lineDeposit = RENT_DEPOSIT;
     } else {
@@ -98,7 +128,7 @@ export async function verifyAndPriceItems(items, session) {
       quantity: item.quantity,
       price: linePrice,
       deposit: lineDeposit,
-      duration: item.mode === "rent" ? item.duration ?? 1 : 1,
+      duration,
       startDate: item.startDate,
       endDate: item.endDate,
     });
@@ -136,19 +166,31 @@ export async function restoreStock(items, session) {
 }
 
 export function buildServerPricing(clientBody, pricing) {
-  const { subtotal, tax, deliveryFee, totalAmount, lines } = pricing;
+  const {
+    subtotal,
+    tax,
+    deliveryFee,
+    serviceFee = 0,
+    discount = 0,
+    totalAmount,
+    lines,
+  } = pricing;
   const round = (n) => Math.round(Number(n) || 0);
 
   const serverVerified =
     round(clientBody?.totalAmount) === round(totalAmount) &&
     round(clientBody?.subtotal ?? subtotal) === round(subtotal) &&
     round(clientBody?.tax ?? tax) === round(tax) &&
-    round(clientBody?.deliveryFee ?? deliveryFee) === round(deliveryFee);
+    round(clientBody?.deliveryFee ?? deliveryFee) === round(deliveryFee) &&
+    round(clientBody?.serviceFee ?? serviceFee) === round(serviceFee) &&
+    round(clientBody?.discount ?? discount) === round(discount);
 
   return {
     subtotal,
     tax,
     deliveryFee,
+    serviceFee,
+    discount,
     totalAmount,
     lines,
     serverVerified,
